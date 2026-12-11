@@ -35,6 +35,9 @@
 }
 ```
 
+**关于 `id` 和类型**：这两种不是"你写什么就是什么"。安装时 Aru 会按包形态重写 id——
+只挂 `hooks`、`widgets` 为空 → 装进去是 **Hook**（`local.hook.` 前缀）；带 `widgets` → 装进去是 **App**（`local.app.` 前缀）。
+
 三处必须对上：
 
 | 位置 | 值 | 说明 |
@@ -48,6 +51,7 @@
 ## 二、连接（联网）怎么配
 
 - **包里只声明** `id` / `title` / `methods`（`GET`、`POST`）。
+- ⚠️ 名字字段是 **`title`**：写成 `name` 会直接装不上，报 `Invalid Aru App manifest: 未能读取数据，因为数据缺失`。
 - **服务器地址和口令不写在包里**，也不进对话：安装并给协作者启用后，在该连接的设置里填：
   - 服务器地址：`https://你的域名`
   - 认证方式：`Bearer`
@@ -116,12 +120,12 @@ function run(input, records) {
 
 ## 五、踩过的坑（按顺序）
 
-1. **`id` 前缀**：用 `local.app.*` 会被当成 App 清单校验，报"Invalid Aru App manifest: 未能读取数据，因为数据缺失"。Hook 包用 `local.hook.<uuid>`。
-2. **`connections` 字段名**：写 `name` 装不上/不生效，要写 **`title`**。
-3. **脚本顶层**：实测在 `function run` 外面加 `var DEBUG = false;` 会报
-   `localPlugin.script: SyntaxError: expecting ';'`。
-   把调试开关放进 `run` 内部（或打包时直接替换字符串）就不会报。
-4. **静默失败**：没配连接时 `records.request` 抛的错被 `catch` 吞掉，表现就是"装上了但什么都不注入"。
+1. **`connections` 字段名**：写 `name` 会直接装不上，报 `Invalid Aru App manifest: 未能读取数据，因为数据缺失`；改成 **`title`** 才能装、请求才发得出去。
+2. **脚本顶层只放函数声明**：实测在 `function run` 外面加一句 `var DEBUG = false;` 会报
+   `localPlugin.script: SyntaxError: expecting ';'`。调试开关放进 `run` 内部（或打包时替换字符串）就不报。
+3. **静默失败**：没配连接时 `records.request` 抛的错会被 `catch` 吞掉，表现是"装上了但什么都不注入"——排查期一定让错误变成材料。
+4. **试跑验不了联网**：试跑用临时记录、连接保持离线，所以"试跑通过"只说明代码能跑、返回结构对，拿不拿得到真数据要启用后才知道。
+5. **卸载重装会重置启用状态**：装完要重新给协作者勾上「回答前提供资料」。
 
 ---
 
