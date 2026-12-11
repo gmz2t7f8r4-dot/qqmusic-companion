@@ -41,6 +41,10 @@ def build(debug: bool) -> dict:
             "name": "听歌状态（正在听）" + ("·调试版" if debug else ""),
             "localPlugin": {
                 "apiVersion": 1,
+                # 字段是 id / title / methods（title 不是 name）；服务器地址和口令安装后在连接设置里填
+                "connections": [
+                    {"id": "now-playing", "title": "听歌状态", "methods": ["GET"]}
+                ],
                 "hooks": [{"handler": "run", "id": "now-playing", "kind": "context.prepare"}],
                 "tools": [],
                 "widgets": [],

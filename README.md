@@ -172,10 +172,20 @@ qqmusic-companion\
 
 包里的关键点（踩过的坑）：
 
-- **id 必须是 `local.hook.<uuid>`**：写成 `local.app.*` 会被当成 App 清单校验，报"数据缺失"装不上。
-- **不要塞 `localPlugin.connections`**：实测能装进去的 hook 包里没有这个字段；加了反而装不上。
+- **id 用 `local.hook.<uuid>`**：`local.app.*` 会走 App 清单校验。
+- `localPlugin.connections` 一条，字段是 **`id` / `title` / `methods`**（是 `title`，不是 `name`）：
+  ```json
+  "connections": [{ "id": "now-playing", "title": "听歌状态", "methods": ["GET"] }]
+  ```
+  服务器地址和口令**不写在包里**，安装并为协作者启用后，在该连接的设置里填：服务器 `https://你的域名`、认证选 Bearer、填口令。
 - `localPlugin.hooks` 一条：`handler = run`、`kind = context.prepare`。
-- 脚本里 `records.request('now-playing', ...)` 的 ID 要和服务端连接配置里的一致。
+- 脚本里 `records.request('now-playing', ...)` 的 ID 要和上面 `connections[].id` 一致；`path` 相对连接基址，开头的 `/` 可有可无。
+- 没配置连接时，错误是 `This connection has not been configured for this collaborator.`——所以失败时一定要用调试版看，别被 `catch` 吞掉。
+
+运行时约束（作者 AI 确认）：
+
+- `context.prepare` 单次最多约 8 秒，超时或异常只会跳过本 Hook，不会让整轮回答失败。
+- `context.prepare` 里 `records` 是**只读**的，不能在这里写缓存。
 
 ### 行为约定
 
