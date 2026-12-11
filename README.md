@@ -145,6 +145,44 @@ qqmusic-companion\
 
 > 没有显卡也能跑，只是深听会慢很多（CPU 上每首 3~5 分钟）；有 NVIDIA 显卡会快一个量级。
 
+## 三·补、Aru 听歌 hook（让小奥不用问就知道你在听什么）
+
+**只做一件事**：你在放歌的时候，把一行"正在听什么、放到哪"自动带进小奥这一轮的上下文；没在放就一个字都不带。
+
+```
+【她现在在听】I can't make you love me · 킨다블루/华莎｜放到 2:10 / 全长 3:31
+```
+
+### 云端这一侧（已经上线）
+
+`GET /hook/now-playing`，返回内容和 MCP 工具 `get_now_playing` **完全一致**（同一个函数生成的），只读。
+
+- 认证：`Authorization: Bearer <口令>`，MCP 口令或采集口令都行
+- 没口令：401
+- 只有 `playback=playing` 且采集器在线、数据不过期时，hook 才会带它
+
+### Aru 这一侧（`docs/aru-hook/`）
+
+| 文件 | 用途 |
+|---|---|
+| `now-playing.js` | hook 代码本体（`context.prepare`） |
+| `build_package.py` | 把 JS 拼成可导入的包，改完 JS 跑一次 |
+| `now-playing.aru.json` | 生成出来的包，直接在 Aru 里导入 |
+
+包里的关键声明：
+
+- `localPlugin.connections` 一条：`id = now-playing`、`methods = ["GET"]`（**ID 必须和脚本里一致**）
+- `localPlugin.hooks` 一条：`kind = context.prepare`
+- 安装后到连接设置里填：服务器地址 `https://你的域名`、口令（MCP 或采集口令）
+
+### 行为约定
+
+| 情况 | 带不带 |
+|---|---|
+| 正在放歌 | 带，一行 |
+| 暂停 / 没放 / 采集器离线 / 数据过期 / 请求失败 | **都不带**，不打扰 |
+
+**代价**：每次回答前都会请求一次端点（Aru 的 `context.prepare` 就在这一步跑）。同一首歌会一轮一轮重复带，这是"实时"的代价。
 ## 四、数据在哪、会不会外泄
 
 - 本地：`local-data\queue.db`（没传出去的记录）和 `logs\`。
