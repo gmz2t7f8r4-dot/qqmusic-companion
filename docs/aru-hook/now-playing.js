@@ -16,7 +16,7 @@ function run(input, records) {
     if (data.playback !== 'playing') return { materials: [] };
 
     var t = data.track || {};
-    var line = '【她现在在听】' + (t.title || '未知') + ' · ' + (t.artist || '未知');
+    var line = '【正在听】' + (t.title || '未知') + ' · ' + (t.artist || '未知');
     line += '｜放到 ' + mmss(data.position_seconds);
 
     if (data.duration_seconds) {
