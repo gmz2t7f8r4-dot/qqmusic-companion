@@ -1,11 +1,17 @@
+var DEBUG = false;
+
 function run(input, records) {
     var data;
     try {
         data = records.request('now-playing', { method: 'GET', path: '/hook/now-playing' });
     } catch (e) {
+        if (DEBUG) return { materials: [{ sourceId: 'now-playing-debug', title: '听歌hook', text: '请求出错：' + e }] };
         return { materials: [] };   // 拿不到就不带，别把这一轮卡住
     }
 
+    if (DEBUG && (!data || typeof data !== 'object')) {
+        return { materials: [{ sourceId: 'now-playing-debug', title: '听歌hook', text: '返回不是对象：' + String(data).slice(0, 200) }] };
+    }
     if (!data || data.ok === false) return { materials: [] };
     if (data.stale_reason) return { materials: [] };
 

@@ -167,13 +167,15 @@ qqmusic-companion\
 |---|---|
 | `now-playing.js` | hook 代码本体（`context.prepare`） |
 | `build_package.py` | 把 JS 拼成可导入的包，改完 JS 跑一次 |
-| `now-playing.aru.json` | 生成出来的包，直接在 Aru 里导入 |
+| `now-playing.aru.json` | 正式包：出错时安静 |
+| `now-playing.debug.aru.json` | 调试包：出错时把原因带进上下文，只在排查时用 |
 
-包里的关键声明：
+包里的关键点（踩过的坑）：
 
-- `localPlugin.connections` 一条：`id = now-playing`、`methods = ["GET"]`（**ID 必须和脚本里一致**）
-- `localPlugin.hooks` 一条：`kind = context.prepare`
-- 安装后到连接设置里填：服务器地址 `https://你的域名`、口令（MCP 或采集口令）
+- **id 必须是 `local.hook.<uuid>`**：写成 `local.app.*` 会被当成 App 清单校验，报"数据缺失"装不上。
+- **不要塞 `localPlugin.connections`**：实测能装进去的 hook 包里没有这个字段；加了反而装不上。
+- `localPlugin.hooks` 一条：`handler = run`、`kind = context.prepare`。
+- 脚本里 `records.request('now-playing', ...)` 的 ID 要和服务端连接配置里的一致。
 
 ### 行为约定
 
