@@ -11,9 +11,9 @@ from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse
 
 from . import db
-from .auth import mcp_authorized, require_collector
+from .auth import mcp_authorized, require_any_token, require_collector
 from .config import VERSION, settings
-from .mcp_tools import mcp
+from .mcp_tools import build_now_playing, mcp
 from .timeutil import iso, now_iso, retention_start
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(name)s | %(message)s")
@@ -80,6 +80,15 @@ async def listen_claim(device: str = "unknown") -> dict:
 async def listen_reserved() -> dict:
     """本地采集器来取"等这首放完再深听"的预约。"""
     return {"jobs": db.reserved_listen_jobs(), "server_time": now_iso()}
+
+
+@api.get("/hook/now-playing", dependencies=[Depends(require_any_token)])
+async def hook_now_playing() -> dict:
+    """给 Aru 的听歌 hook 用：返回和 get_now_playing 一模一样的内容。
+
+    只读；Aru 那边只有"确实在放歌"时才会把它带进上下文。
+    """
+    return build_now_playing()
 
 
 @api.post("/api/v1/listen/result", dependencies=[Depends(require_collector)])

@@ -39,9 +39,8 @@ def _state_or_error() -> tuple[dict | None, dict | None]:
     return state, None
 
 
-@mcp.tool()
-def get_now_playing() -> dict:
-    """获取当前正在播放的歌曲、歌手、专辑、播放状态、进度和最后更新时间。"""
+def build_now_playing() -> dict:
+    """当前播放状态：MCP 工具和 Aru 的 hook 端点共用这一份，保证两边一字不差。"""
     state, error = _state_or_error()
     if error:
         return error
@@ -111,6 +110,12 @@ def get_now_playing() -> dict:
     elif not media.get("duration_seconds"):
         result["note"] = "这首歌的时长查不到，进度无法估算，也不会被记为一次播放"
     return result
+
+
+@mcp.tool()
+def get_now_playing() -> dict:
+    """获取当前正在播放的歌曲、歌手、专辑、播放状态、进度和最后更新时间。"""
+    return build_now_playing()
 
 
 @mcp.tool()

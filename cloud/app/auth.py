@@ -45,3 +45,12 @@ def require_collector(authorization: str | None = Header(default=None)) -> None:
         token = authorization[7:].strip()
     if not collector_token_ok(token):
         raise HTTPException(status_code=401, detail="采集口令无效")
+
+
+def require_any_token(authorization: str | None = Header(default=None)) -> None:
+    """只读端点：MCP 口令或采集口令都给进（Aru 的 hook 用哪一个都能连）。"""
+    token = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    if not (_match(token, settings.mcp_token) or _match(token, settings.collector_token)):
+        raise HTTPException(status_code=401, detail="口令无效")
