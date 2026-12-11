@@ -31,13 +31,13 @@ BASE = {
 }
 
 
-def build(debug: bool) -> dict:
+def build(debug: bool = True) -> dict:
     script = SCRIPT.replace("var DEBUG = false;", "var DEBUG = %s;" % ("true" if debug else "false"))
     package = dict(BASE)
     package.update(
         {
-            "id": "local.hook.a1b2c3d4-1111-4222-8333-944455556666" if not debug
-            else "local.hook.a1b2c3d4-7777-4888-8999-aaaaaabbbbbb",
+            "id": "local.hook.a1b2c3d4-1111-4222-8333-944455556666"  # 已停用，库里只留调试版
+            if not debug else "local.hook.a1b2c3d4-7777-4888-8999-aaaaaabbbbbb",
             "name": "听歌状态（正在听）" + ("·调试版" if debug else ""),
             "localPlugin": {
                 "apiVersion": 1,
@@ -55,7 +55,7 @@ def build(debug: bool) -> dict:
     return package
 
 
-for debug, filename in ((False, "now-playing.aru.json"), (True, "now-playing.debug.aru.json")):
+for debug, filename in ((True, "now-playing.debug.aru.json"),):
     out = HERE / filename
     out.write_text(json.dumps(build(debug), ensure_ascii=False, indent=2), encoding="utf-8")
     print("已生成", out)
